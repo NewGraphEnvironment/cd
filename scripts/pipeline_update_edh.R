@@ -39,8 +39,8 @@
 #
 # Prerequisites:
 #   - EDH_TOKEN in env or ~/.Renviron
-#   - AWS CLI configured (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
-#     AWS_DEFAULT_REGION=us-west-2)
+#   - AWS CLI signed in, with AWS_DEFAULT_REGION=us-west-2. The GitHub job
+#     signs in with a role; a local run uses your own profile.
 #   - uv installed (for running the Python backfill)
 #
 # Usage:

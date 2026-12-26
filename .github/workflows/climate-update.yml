@@ -30,15 +30,15 @@ jobs:
     timeout-minutes: 360   # 6 hours max
 
     # The pipeline publishes to S3, not to this repo — it never needs to push.
-    # issues:write is for the auto-file-on-failure step only.
+    # issues:write is for the auto-file-on-failure step only, and
+    # id-token:write lets the job sign in to AWS with a role.
     permissions:
       contents: read
+      id-token: write
       issues: write
 
     env:
       EDH_TOKEN: ${{ secrets.EDH_TOKEN }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: us-west-2
 
     steps:
@@ -59,12 +59,20 @@ jobs:
       - name: Install uv (runs the Python backfill)
         uses: astral-sh/setup-uv@v5
 
+      # The role trusts this repo's main branch only, so a run dispatched from
+      # another branch stops here. Six hours is the job's own limit: the job
+      # signs in once and may upload hours later.
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::414155577829:role/role_gha_stac_era5_land
+          aws-region: us-west-2
+          role-duration-seconds: 21600
+
       - name: Verify required secrets present
         run: |
           missing=()
           [ -z "$EDH_TOKEN" ] && missing+=("EDH_TOKEN")
-          [ -z "$AWS_ACCESS_KEY_ID" ] && missing+=("AWS_ACCESS_KEY_ID")
-          [ -z "$AWS_SECRET_ACCESS_KEY" ] && missing+=("AWS_SECRET_ACCESS_KEY")
           if [ ${#missing[@]} -gt 0 ]; then
             echo "ERROR: missing secrets: ${missing[*]}"
             exit 1
