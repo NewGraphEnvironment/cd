@@ -52,8 +52,9 @@
 # read, target-year computation — then exits 0 before STEP 3. No EDH pull, no COG
 # rebuild, no catalog publish. It is NOT a no-write mode: STEP 0 round-trips a
 # sentinel object under s3://<bucket>/_healthcheck/ (written then deleted). That
-# shows the sign-in can write there. The GitHub job's role allows each published
-# name by a pattern of its own, so it does not show that a COG can be written.
+# shows the sign-in can write there. The GitHub job's role allows writes by name
+# pattern, and _healthcheck/ has a pattern of its own, so it does not show that a
+# COG can be written.
 # climate-update.yml runs it weekly as a heartbeat (#78).
 
 # Producer-side helpers (mirrors scripts/_lib.py). Repo-root cwd, same
