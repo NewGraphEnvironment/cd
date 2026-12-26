@@ -48,11 +48,12 @@
 #   Rscript scripts/pipeline_update_edh.R --dry-run   # probes + STEP 1-2 only
 #
 # Dry run (--dry-run, or CD_DRY_RUN=true in the environment) proves the whole
-# plumbing — package load, EDH auth, AWS read AND write, STAC catalog read,
-# target-year computation — then exits 0 before STEP 3. No EDH pull, no COG
+# plumbing — package load, EDH auth, AWS sign-in and a test write, STAC catalog
+# read, target-year computation — then exits 0 before STEP 3. No EDH pull, no COG
 # rebuild, no catalog publish. It is NOT a no-write mode: STEP 0 round-trips a
-# sentinel object under s3://<bucket>/_healthcheck/ (written then deleted), which
-# is the only way to prove the bucket is actually writable.
+# sentinel object under s3://<bucket>/_healthcheck/ (written then deleted). That
+# shows the sign-in can write there. The GitHub job's role allows each published
+# name by a pattern of its own, so it does not show that a COG can be written.
 # climate-update.yml runs it weekly as a heartbeat (#78).
 
 # Producer-side helpers (mirrors scripts/_lib.py). Repo-root cwd, same
@@ -254,8 +255,9 @@ log_msg("  AWS identity: ", paste(aws_identity, collapse = " "))
 
 # AWS write proof. get-caller-identity only shows the credentials parse; it says
 # nothing about whether this principal may write to the bucket, which is exactly
-# the class of failure that took this workflow down. Round-trip a sentinel object
-# and delete it. Keyed by run id so concurrent runs cannot clobber each other.
+# the class of failure that took this workflow down. A role that allows writes by
+# name can still refuse STEP 5's names after this passes. Round-trip a sentinel
+# object and delete it. Keyed by run id so concurrent runs cannot clobber each other.
 # nzchar, not Sys.getenv(unset=): unset= only fires when the variable is absent,
 # so a set-but-empty GITHUB_RUN_ID would yield the bare prefix
 # s3://<bucket>/_healthcheck/ — writable, but not removable by the paired rm.
@@ -277,11 +279,11 @@ sentinel_rm <- suppressWarnings(system2(
   "aws", c("s3", "rm", shQuote(sentinel_key)), stdout = TRUE, stderr = TRUE
 ))
 if (!is.null(attr(sentinel_rm, "status")) && attr(sentinel_rm, "status") != 0) {
-  # Not fatal: the write succeeded, which is what STEP 5 needs. Surface the
+  # Not fatal: the write succeeded, and STEP 5 deletes nothing. Surface the
   # orphan so it can be swept rather than silently accumulating.
   log_msg("  WARNING: sentinel written but not deleted — clean up ", sentinel_key)
 }
-log_msg("  AWS write to s3://", bucket, ": OK")
+log_msg("  AWS write to s3://", bucket, "/_healthcheck/: OK")
 
 # -- Step D: daily air-temperature cube (#116) --------------------------------
 # Self-contained: its own target, its own dry-run report, its own push. It
