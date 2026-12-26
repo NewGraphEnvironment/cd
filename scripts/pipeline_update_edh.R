@@ -127,8 +127,8 @@ if (!dry_run && length(publish_sha_problems(prov[["CD_SHA"]])) > 0) {
 
 # -- Step 0: auth probes -------------------------------------------------------
 # Runs on every path, including the live run. STEP 1/2 can exit 0 early when
-# already current, and the live run does not touch S3 until STEP 5 — six hours
-# in. Probing here turns a credential problem into an immediate, legible
+# already current, and a live run writes nothing to S3 until it has fetched and
+# built files (STEP D, then STEP 5), which can be hours in. Probing here turns a credential problem into an immediate, legible
 # failure instead of one buried at the end of a long job (#78).
 log_msg("=== STEP 0: Verify credentials ===")
 
@@ -170,8 +170,8 @@ for (i in seq_len(edh_attempts)) {
       # against an endpoint that plain `curl -u` reaches fine.
       # timeout bounds the whole transfer. new_handle() bounds only the
       # CONNECT phase (10s), so a server that completes the handshake and then
-      # stalls hangs here indefinitely — and the job's timeout-minutes CANCELS
-      # rather than fails, which skips the if: failure() alarm entirely.
+      # stalls hangs here until the job's timeout-minutes cancels it, six hours
+      # on.
       handle = curl::new_handle(
         nobody = TRUE, username = "edh", password = edh_token, httpauth = 1L,
         timeout = 30L
