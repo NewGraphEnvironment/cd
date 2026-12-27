@@ -1022,6 +1022,9 @@ The `encoding` argument to `file()` governs how bytes coming *in* are interprete
 ### Never name a durable artifact by a hash the library reserves the right to change
 `rlang::hash()` carries **no cross-version stability guarantee**, and rlang says so in its own NEWS for 1.3.0:
 
+### Two renders of one Rmd at the same time swap their text, because both write `<name>.knit.md`
+Render one Rmd's outputs one at a time, or give each `rmarkdown::render()` its own `intermediates_dir`: runs that overlap share `<name>.knit.md` beside the source, and each page can carry another run's text with exit 0.
+
 ### chromote waits on a private event loop, and a throw inside a paged.js hook hangs `chrome_print()`
 Serve a page chromote must load from a separate process, and never `throw` inside a paged.js hook.
 
@@ -1162,6 +1165,9 @@ Compute `vcov()` and `SE()` before probing a TMB objective, or save and restore 
 
 ### knitr and pandoc rewrite a caption: `fig.cap` is evaluated late, and `alt` copies it
 Set `fig.alt` from a call, not from the caption's value.
+
+### A test from n random resamples cannot report a p below 1/n, so a 0 is not "< 0.001"
+Print a resampling p of 0 from n draws as `< 1/n`, or compute it as `(r + 1) / (n + 1)`, where r counts the draws at least as extreme as the data.
 
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
@@ -1625,6 +1631,12 @@ Capture a mapgl or MapLibre page after a real wait (`chromote`, `Sys.sleep(15)`)
 
 ### tippecanoe stamps its command line into the file and tiles past an input it cannot open
 Run tippecanoe in its own directory with relative names, set `-n` and `-N`, and check each input exists before the call.
+
+### terra's `flowdir` is 0 at every pit, so fill depressions before accumulating flow
+Fill depressions before `terra::terrain(v = "flowdir")`, then check that only outlets keep `flowdir == 0`: the DEM's edge and the cells beside missing ones.
+
+### Read a GDAL `/vsizip/` path by GDAL's own split, never by a pattern of your own
+Name the archive in `/vsizip/`, `/vsitar/`, `/vsi7z/` or `/vsirar/` paths by the first leading part that ends in that handler's own extension list and exists, read braces (`/vsizip/{./a.zap}/x.shp`), and treat a remainder starting with `vsi` as a chained handler, never a local file.
 
 # Code Check Conventions
 Structured checklist for reviewing diffs before commit.
