@@ -6,7 +6,6 @@ R package for climate departure analysis from ERA5-Land reanalysis data. Compute
 
 - **Origin:** `NewGraphEnvironment/cd` (public — verify with `gh repo view --json isPrivate` before trusting this line)
 - **No upstream** — this is an original package
-- **SRED:** `NewGraphEnvironment/sred-2025-2026#23`
 
 ## Repository Context
 
@@ -107,7 +106,7 @@ Configurable via `cd_seasons()`. Default: standard meteorological (DJF, MAM, JJA
 1. Branch per issue (or group): `N-description` (use `/planning-init <N>`)
 2. PWF baseline (task_plan.md / findings.md / progress.md) committed first
 3. Build → test → `/code-check` → atomic commits with `Fixes #N` (each commit updates the matching task_plan checkbox)
-4. PR (`/gh-pr-push`) — SRED tag (`Relates to NewGraphEnvironment/sred-2025-2026#23`) goes in the PR body, not on issues
+4. PR (`/gh-pr-push`) — the R&D cross-reference goes in the PR body, not on issues; the skill resolves it
 5. Merge + release (`/gh-pr-merge`) — bumps DESCRIPTION + NEWS, tags, watches CI
 6. Archive — `planning/active/` → `planning/archive/<YYYY-MM-issue-N-slug>/` with a one-paragraph README per directory
 
